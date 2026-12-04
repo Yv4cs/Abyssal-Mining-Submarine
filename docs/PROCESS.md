@@ -1,36 +1,37 @@
-# Quy trình làm việc (Spec-Driven)
+# How We Work (Spec-Driven)
 
-Vai trò người: **PO**, **Tech Lead**, **QA** (hiện cùng 1 người). AI làm phần còn lại.
-Đơn vị công việc = **feature** `Fxxx-ten-ngan`, thuộc 1 phase trong [PLAN.md](PLAN.md), truy vết tới ID trong SRS.
+Human roles: **PO** (product owner), **Tech Lead**, **QA**. Right now one person plays all three. AI does the rest.
+Unit of work = a **feature** `Fxxx-short-name`. Each feature belongs to one phase in [PLAN.md](PLAN.md) and links to requirement IDs in the SRS.
 
 ## Pipeline
-| # | Bước | AI làm | Người duyệt | File | Quay lại khi |
+| # | Step | AI does | Approved by | File | Go back when |
 |---|---|---|---|---|---|
-| 1 | Specify | Viết spec từ ý tưởng PO | **PO** ⛔ | `spec.md` | — |
-| 2 | Clarify | Hỏi chỗ mơ hồ (≤ 5 câu/lượt, ưu tiên trắc nghiệm) | PO trả lời | `spec.md` § Clarifications | — |
-| 3 | Plan | Chọn cách làm, ghi ADR nếu là quyết định lớn | **Tech Lead** ⛔ | `plan.md` | — |
-| 4 | Checklist | Soạn câu hỏi soát spec (đủ? rõ? đo được? kiểm chứng được?) | **QA** ⛔ | `checklist.md` | Thiếu → **2** |
-| 5 | Tasks | Chia việc (mỗi task ≤ ~½ ngày, có ID, phụ thuộc) | — | `tasks.md` | — |
-| 6 | Analyze | Soát lệch spec ↔ plan ↔ tasks (thiếu / thừa / mâu thuẫn) | — | `tasks.md` § Analysis | Lệch spec → **2**; lệch plan/tasks → sửa |
-| 7 | Test | Viết test từ spec (acceptance + unit + perf budget) | **QA** ⛔ → **khóa** | `tests/…` + `tests.lock` | — |
-| 8 | Implement | Viết code tới khi test xanh. **Không sửa test đã khóa** | — | code | — |
-| 9 | Converge | So code với spec theo từng yêu cầu | — | `converge.md` | Thiếu → **8** |
+| 1 | Specify | Writes the spec from the PO's idea | **PO** ⛔ | `spec.md` | — |
+| 2 | Clarify | Asks about unclear points (max 5 per round, multiple choice when possible) | PO answers | `spec.md` § Clarifications | — |
+| 3 | Plan | Chooses how to build it; writes an ADR for big decisions | **Tech Lead** ⛔ | `plan.md` | — |
+| 4 | Checklist | Writes questions to check the spec (complete? clear? measurable? testable?) | **QA** ⛔ | `checklist.md` | Gaps → **2** |
+| 5 | Tasks | Splits the work (each task ≤ ~half a day, with ID and dependencies) | — | `tasks.md` | — |
+| 6 | Analyze | Checks that spec, plan and tasks match (missing / extra / conflicting) | — | `tasks.md` § Analysis | Spec gap → **2**; plan/task gap → fix |
+| 7 | Test | Writes tests from the spec (acceptance + unit + performance budget) | **QA** ⛔ → **lock** | `tests/…` + `tests.lock` | — |
+| 8 | Implement | Writes code until all tests pass. **Never edits locked tests** | — | code | — |
+| 9 | Converge | Compares code to the spec, requirement by requirement | — | `converge.md` | Gaps → **8** |
 
-⛔ = AI **dừng và chờ** duyệt, không tự đi tiếp.
+⛔ = AI **stops and waits** for approval. It does not move on by itself.
 
-## Quy ước
-- Thư mục: `specs/Fxxx-ten/{spec,plan,checklist,tasks,converge}.md`.
-- Đầu mỗi file: `status: draft | approved` · `approved_by:` · `date:`.
-- **Khóa test:** `tests.lock` chứa SHA-256 của các file test đã duyệt. CI fail nếu test đổi mà lock không đổi. Muốn đổi test → quay lại bước 7, QA duyệt lại.
-- Spec nói **cái gì / vì sao**. Plan nói **thế nào**. Không trộn.
-- Mỗi yêu cầu trong spec có ID + tiêu chí đo được. Converge đối chiếu theo ID.
+## Rules
+- Folders: `specs/Fxxx-name/{spec,plan,checklist,tasks,converge}.md`.
+- Top of each file: `status: draft | approved` · `approved_by:` · `date:`.
+- **Test lock:** `tests.lock` stores the SHA-256 of each approved test file. CI fails if a test changes but the lock does not. To change a test, go back to step 7 and get QA approval again.
+- The spec says **what and why**. The plan says **how**. Do not mix them.
+- Every requirement in a spec has an ID and a measurable pass condition. Converge checks each ID.
+- **Language:** all repo content (code comments, docs, specs, reports, metrics, commit messages) is in simple, clear English.
 
-## 10. Tiết kiệm token (bắt buộc)
-- **Sửa cục bộ** (edit), không viết lại cả file khi chỉ đổi một phần.
-- **Đọc có chọn lọc:** grep / đọc theo dòng; không đọc lại file đã có trong ngữ cảnh.
-- **Trả lời ngắn:** báo file nào đổi + tóm tắt ≤ 5 dòng; không chép lại nội dung đã nằm trong file.
-- **Output lệnh lọc gọn:** chỉ lỗi / dòng cuối / kết quả tóm tắt.
-- **Nghiên cứu web** chỉ khi cần quyết định; gộp các truy vấn; ghi kết quả vào `RESEARCH.md` để không tìm lại.
-- **Không dùng subagent** trừ khi PO yêu cầu.
-- **Câu hỏi gộp** trong 1 lượt, không hỏi lắt nhắt.
-- Template và tài liệu **ngắn**: bảng > đoạn văn; không lặp lại giữa các file, chỉ dẫn link.
+## 10. Save tokens (required)
+- **Edit in place.** Do not rewrite a whole file to change one part.
+- **Read only what you need.** Use grep or line ranges. Do not re-read a file that is already in context.
+- **Short answers.** Say which files changed and give a summary of 5 lines or less. Do not repeat what is already in the files.
+- **Filter command output.** Show only errors, last lines, or a summary.
+- **Web research** only when a decision needs it. Batch searches. Save results in `RESEARCH.md` so we never search twice.
+- **No subagents** unless the PO asks.
+- **Batch questions** into one round. No drip-feeding.
+- Keep templates and docs **short**. Tables over paragraphs. Do not repeat content across files; link instead.
